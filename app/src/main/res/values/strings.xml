@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">System Failure</string>
+    <color name="icon_background">#101021</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#080B16</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#7EF7D8</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:navigationBarColor">#080B16</item>
+        <item name="android:statusBarColor">#080B16</item>
+    </style>
+</resources>

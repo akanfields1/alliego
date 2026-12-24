@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#090d1c"><title>System Failure</title><link rel="stylesheet" href="style.css?v=52"></head>
+<body><main id="game"><canvas id="screen" width="960" height="540" aria-label="Allie GO action platformer"></canvas>
+<div class="hud" id="hud" hidden><div class="player"><span id="face"><img id="hudPortrait" alt=""></span><div class="playerStats"><strong id="name">ALLIE GO!</strong><div id="life"></div><div id="charge" class="charge"><div class="chargeLabel"><span>ALLIE CHARGE</span><span id="chargeNumber">100%</span></div><div class="chargeTrack" role="meter" aria-label="Allie projectile charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="chargeFill"></i></div></div><div id="specialMeter" class="specialMeter ready"><div class="specialLabel"><span id="specialName">GLITCH SHIELD</span><span id="specialNumber">READY</span></div><div class="specialTrack"><i id="specialFill"></i></div></div><div id="signalBoost" class="signalBoost" role="status" hidden><span aria-hidden="true">▣</span> ATTACK CHIP ACTIVE</div></div></div><div class="level" aria-label="Mission progress"><div class="track"><i id="progress"></i></div><div id="postCounts" class="postCounts" aria-label="Posts cleared"><span class="relayCount">◆ <b id="relayCount">0/3</b></span><span class="breakCount">✕ <b id="breakCount">0/3</b></span></div><div id="cacheStats" class="cacheStats" hidden><div><span id="cacheSpeed">0</span><small> VELOCITY</small><span id="cacheTime">0:00</span></div><div class="velocityTrack"><i id="velocityFill"></i></div></div><div id="coreStats" class="coreStats" hidden><span id="coreRoom">1 / 2</span><strong id="coreRemaining">HOSTILES</strong></div></div><div class="topbuttons"><button id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen">⛶</button><button id="mute" aria-label="Toggle sound and music">♫</button><button id="pause" aria-label="Pause">Ⅱ</button></div></div>
+<div class="overlay title" id="title"><div class="title-inner"><h1>Allie <em>GO!</em></h1><div class="sub">System<span> Failure</span></div>
+<nav class="titleMenu" aria-label="Main menu">
+<button class="primary" id="start">NEW GAME</button>
+<button class="menuChoice" id="stageSelect">STAGE SELECT</button>
+<button class="menuChoice" id="archiveButton">ARCHIVE</button>
+<button class="menuChoice" id="settingsButton">SETTINGS</button>
+</nav><div hidden aria-hidden="true"><button id="cachePractice" disabled></button><button id="memoryPractice" disabled></button><button id="signalPractice" disabled></button><button id="corePractice" disabled></button></div></div></div>
+<section id="mainMenuPanel" class="gameMenuPanel" role="dialog" aria-modal="true" aria-labelledby="menuHeading" hidden>
+ <header class="menuHeader"><h2 id="menuHeading"></h2><button class="menuBack" id="menuBack">BACK</button></header>
+ <div id="menuStages" class="menuScroll stageList" hidden></div>
+ <div id="menuArchive" class="menuScroll" hidden><div id="archiveCount" class="archiveCount"></div><div id="archiveGrid" class="archiveGrid"></div></div>
+ <div id="menuSettings" class="menuScroll settingsPage" hidden>
+  <div class="settingsSliders" data-volume-controls></div>
+  <button id="settingsCamera" class="menuChoice">CAMERA: DYNAMIC</button>
+ </div>
+</section>
+<section id="archiveViewer" class="archiveViewer" role="dialog" aria-modal="true" aria-label="Artwork viewer" hidden>
+ <header class="menuHeader"><h2 id="viewerTitle"></h2><button class="menuBack" id="viewerClose">CLOSE</button></header>
+ <img id="viewerImage" alt="">
+ <div class="viewerNav"><button id="viewerPrev">PREVIOUS</button><span id="viewerCount"></span><button id="viewerNext">NEXT</button></div>
+</section>
+<section id="rankScreen" class="rankScreen" role="dialog" aria-modal="true" aria-labelledby="rankHeading" hidden>
+ <div class="rankBackdrop"></div><div class="rankBurst" aria-hidden="true"></div><div id="rankFragments" class="rankFragments" aria-hidden="true"></div>
+ <div class="rankBody">
+  <div class="rankKicker" id="rankStage"></div><h2 id="rankHeading">MISSION COMPLETE</h2>
+  <div class="rankMedallion"><div class="rankRing" aria-hidden="true"></div><strong id="rankLetter">S</strong><span id="rankCaption">SYSTEM PERFECTED</span></div>
+  <div class="rankStats"><div><small>TIME</small><b id="rankTime">0:00</b></div><div><small>DAMAGE TAKEN</small><b id="rankDamage">0</b></div><div><small>RECONNECTS</small><b id="rankDeaths">0</b></div><div><small>PERSONAL BEST</small><b id="rankBest">S</b></div></div>
+  <div id="rankUnlock" class="rankUnlock" role="status"></div>
+  <div class="rankActions"><button class="primary" id="rankContinue">CONTINUE</button><button class="menuChoice" id="rankRetry">RETRY</button><button class="menuChoice" id="rankMenu">MAIN MENU</button></div>
+ </div>
+</section>
+<section id="storyScene" class="storyScene" role="region" aria-label="Opening cinematic" hidden>
+  <img id="storyArt" class="storyArt" src="assets/intro.webp" alt="Allie and Betany watching an enormous black corruption consume their glowing digital home">
+  <div class="storyShade" aria-hidden="true"></div>
+  <div class="storyTop">
+    <button type="button" id="storyFullscreen" class="storyUtility" aria-label="Toggle fullscreen" title="Toggle fullscreen">⛶</button>
+    <button type="button" id="storySkip" class="storySkip">SKIP INTRO</button>
+  </div>
+  <div class="storyBottom">
+    <div id="storyPanel" class="storyPanel narration" aria-live="polite" aria-atomic="true">
+      <div id="storyPortraitWrap" class="storyPortrait" hidden><img id="storyPortrait" alt=""></div>
+      <div class="storyCopy"><strong id="storySpeaker" hidden></strong><p id="storyLine"></p></div>
+    </div>
+    <div class="storyFooter">
+      <div id="storyProgress" class="storyProgress" aria-label="Story progress"></div>
+      <button type="button" id="storyNext" class="storyNext">CONTINUE <span aria-hidden="true">›</span></button>
+    </div>
+  </div>
+</section>
+<div id="resumeCue" class="resumeCue" hidden aria-live="polite">READY</div><div class="stageReveal" id="stageReveal" hidden aria-live="polite"><div class="stageRevealInner"><div class="stageKicker" id="stageNumber">STAGE 01</div><strong id="stageTitle">HOME SCREEN</strong></div></div>
+<div class="overlay modal" id="dialog" hidden><div class="panel"><div class="flag" id="modalTag">SYSTEM</div><h2 id="modalTitle"></h2><p id="modalInfo"></p><button class="primary" id="resume">CONTINUE</button><div id="pauseVolumes" class="settingsSliders pauseVolumes" data-volume-controls hidden></div><button class="ghost cameraMode" id="cameraMode" hidden>CAMERA: DYNAMIC</button><button class="ghost" id="restart">RESTART MISSION</button><button class="ghost" id="returnTitle" hidden>MAIN MENU</button></div></div>
+<section id="exchangeOverlay" class="exchangeOverlay" aria-label="Paused dialogue" aria-modal="true" role="dialog" hidden>
+ <div class="exchangeFrame">
+  <div class="exchangeMeta"><span>GAME PAUSED</span><span id="exchangePage"></span></div>
+  <div id="exchangePanel" class="storyPanel exchangePanel allie" aria-live="polite" aria-atomic="true">
+   <div class="storyPortrait"><img id="exchangePortrait" alt=""></div>
+   <div class="storyCopy"><strong id="exchangeSpeaker"></strong><p id="exchangeLine"></p></div>
+  </div>
+  <div class="exchangeFooter"><button type="button" id="exchangeSkip" class="exchangeSkip">SKIP EXCHANGE</button><button type="button" id="exchangeNext" class="storyNext">CONTINUE</button></div>
+ </div>
+</section>
+<div id="speech" class="speech" hidden><div class="talkPortrait"><img id="talkPortrait" alt=""></div><div class="speechText"><strong id="speaker"></strong><span id="line"></span></div></div><div id="bossHud" hidden><div><strong id="bossName">NULL / GATEKEEPER</strong><small id="bossHP"></small></div><div class="bossTrack"><i id="bossBar"></i></div></div>
+<div class="hint" id="hint" hidden></div><div class="screenNote" id="screenNote" role="status" hidden></div></main>
+<div id="touch" hidden><div class="movement"><div id="flightStick" class="flightStick" role="group" aria-label="Drag to steer the hoverboard in any direction"><div class="stickMark stickNorth"></div><div class="stickMark stickEast"></div><div class="stickMark stickSouth"></div><div class="stickMark stickWest"></div><div id="flightKnob" class="flightKnob"><span></span></div></div><button class="touch" data-key="left" aria-label="Move left">◀</button><button class="touch" data-key="right" aria-label="Move right">▶</button></div><div class="actions"><button class="touch specialBtn" data-key="special" id="specialBtn" aria-label="Special"><b>✧</b><small id="specialBtnLabel">SPECIAL</small></button><button class="touch swap" data-key="switch" aria-label="Switch character"><b>⇄</b><small>SWAP</small></button><button class="touch dash" data-key="dash" aria-label="Dash"><b>»</b><small>DASH</small></button><button class="touch atk" data-key="attack" aria-label="Attack"><svg class="fistIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 12.3V7.5a2 2 0 0 1 4 0V6.6a2 2 0 0 1 4 0v.6a2 2 0 0 1 4 0v.7a2 2 0 0 1 4 0v7.5c0 3.6-2.5 5.7-5.9 5.7h-4c-3.5 0-6.1-2.8-6.1-6.2v-2.6z"/><path d="M9.2 7.5v4.1m4-4.4v4.4m4-3.7v4.2m-12 0h6.8a2.3 2.3 0 0 1 0 4.6H9.7"/></svg><small>ATK</small></button><button class="touch jump" data-key="jump" aria-label="Jump"><b>↑</b><small>JUMP</small></button></div></div>
+<script src="game.js?v=52"></script><script src="sfx.js?v=52"></script><script src="music.js?v=52"></script><script src="cache.js?v=52"></script><script src="memory.js?v=52"></script><script src="signal.js?v=52"></script><script src="core.js?v=52"></script><script src="progress.js?v=52"></script><script src="fist.js?v=52"></script></body></html>

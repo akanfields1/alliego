@@ -1,0 +1,28 @@
+{
+  "story": {
+    "file": "story.mp3",
+    "loopStart": 27.644717,
+    "loopEnd": 111.334512
+  },
+  "platform": {
+    "file": "platform.mp3",
+    "loopStart": 29.006916,
+    "loopEnd": 132.312132
+  },
+  "cache": {
+    "file": "cache-v51.mp3",
+    "loopStart": 20.027324,
+    "loopEnd": 107.987415,
+    "fallbackFile": "cache-v51.m4a"
+  },
+  "flight": {
+    "file": "flight-v47.mp3",
+    "loopStart": 15.681995,
+    "loopEnd": 133.414422
+  },
+  "core": {
+    "file": "core.mp3",
+    "loopStart": 11.327098,
+    "loopEnd": 146.160658
+  }
+}
