@@ -65,7 +65,7 @@ window.addEventListener('allie-ready',coreEnsureSharedFX);if(window.allieBaseRea
 let coreAssetPromise=null;
 function loadCoreAssets(){return coreAssetPromise??=(Promise.all(coreImages.map(cacheDecode)).then(()=>{
  if(coreImages.some(i=>!i.naturalWidth))throw Error('Core art missing');
- coreAtlases=coreImages.slice(0,3).map(i=>coreMakeAtlas(i));coreEnsureSharedFX();coreContainerAtlas=coreMakeAtlas(coreImages[6],false,2);coreSwapAtlas=coreMakeAtlas(coreImages[7],true,2);coreBakeFX(coreSwapAtlas,true);coreRootAtlas=coreMakeAtlas(coreImages[11],false,3);coreGrenadeAtlas=coreMakeAtlas(coreImages[16],true,3);coreBakeFX(coreGrenadeAtlas,false,true);coreReady=true;coreAssetButton();return true;
+ coreAtlases=coreImages.slice(0,3).map(i=>coreMakeAtlas(i));coreEnsureSharedFX();coreContainerAtlas=coreMakeAtlas(coreImages[6],false,2);coreSwapAtlas=coreMakeAtlas(coreImages[7],true,2);coreBakeFX(coreSwapAtlas,true);coreRootAtlas=coreMakeAtlas(coreImages[11],false,3);coreGrenadeAtlas=coreMakeAtlas(coreImages[16],true,3);coreBakeFX(coreGrenadeAtlas,false,true);[0,1,2,6,7,11,12,13,14,15,16].forEach(i=>releaseImage(coreImages[i]));coreReady=true;coreAssetButton();return true;
 }).catch(e=>{console.error('Core asset load failed',e);coreFailed=true;coreAssetButton();return false}));}
 function releaseCoreAssets(){if(!coreReady)return;coreReady=false;coreAssetPromise=null;core=null;coreAtlases=[];coreContainerAtlas=coreSwapAtlas=coreRootAtlas=coreGrenadeAtlas=null;coreImages.forEach((i,n)=>{if(n!==4)releaseImage(i)});coreAssetButton()}
 window.addEventListener('allie-ready',coreAssetButton);coreAssetButton();
@@ -613,7 +613,7 @@ function coreDraw(){
  const centerX=coreX()+(contact>0?core.contactOffsetX||0:0),centerY=coreAttackY(coreY())+(contact>0?core.contactOffsetY||0:0);
  const x0=clamp((core.viewX||0)+(centerX-(core.viewX||0))*(1-base/z),0,Math.max(0,W-W/z));
  const y0=clamp((core.viewY||0)+(centerY-(core.viewY||0))*(1-base/z),0,Math.max(0,H-H/z));
- g.clearRect(0,0,W,H);rect(0,0,W,H,'#161220');g.save();
+ rect(0,0,W,H,'#161220');g.save();
  g.translate(-x0*z+(shake?rnd(-shake,shake)*.35:0),-y0*z);g.scale(z,z);
  // Track the fighter smoothly within the locked world; depth and hitboxes
  // remain in world coordinates, even at the tighter magnification.

@@ -7,7 +7,7 @@ const MUSIC_STAGES={1:'platform',2:'cache',3:'platform',4:'flight',5:'core'};
 const musicBytes=new Map();
 let musicAuthorized=false,musicCurrent=null,musicMaster=null,musicDesired=null,musicToken=0,musicVolume=-1,musicFailedAt=0,musicPending=false;
 function currentMusicTrack(){
- if(state==='title')return null;
+ if(state==='title')return 'story';
  if(state==='story')return story?.scene?.cards?'core':'story';
  if((state==='won'||state==='results')&&activeStage===5)return 'story';
  return MUSIC_STAGES[activeStage]||null
@@ -24,7 +24,7 @@ function gameMusicFetch(key){
  musicBytes.set(key,task);
  // Only hold compressed upcoming music; only the current playing track is
  // decoded (plus a short transition), protecting mobile memory.
- while(musicBytes.size>3)musicBytes.delete(musicBytes.keys().next().value);
+ while(musicBytes.size>2)musicBytes.delete(musicBytes.keys().next().value);
  return task
 }
 function gameMusicNext(key){
@@ -39,7 +39,7 @@ function gameMusicNext(key){
 }
 function gameMusicUnlock(){
  musicAuthorized=true;
- if(!sound)return;
+ if(!sound||window.gameAppPaused)return;
  if(typeof gameSfxUnlock==='function')gameSfxUnlock();
  gameMusicSync();
  if(musicCurrent?.media?.paused)gameMusicPlayMedia(musicCurrent);
@@ -49,8 +49,8 @@ addEventListener('pointerup',gameMusicUnlock,{capture:true,passive:true});
 addEventListener('keydown',gameMusicUnlock,{capture:true,passive:true});
 function gameMusicSetVolume(){
  if(!musicMaster||!audio)return;
- const value=(!sound||document.hidden?0:state==='paused'?.18:state==='dead'?.28:state==='results'?.28:state==='story'&&!story?.scene?.cards ? .61:state==='talk'?.35:.51)*(typeof gameSettings==='undefined'?1:gameSettings.music);
- if(musicCurrent?.media)musicCurrent.media.volume=value;
+ const value=(!sound||document.hidden?0:state==='paused'?.18:state==='dead'?.28:state==='results'?.28:(state==='title'||state==='story'&&!story?.scene?.cards) ? .61:state==='talk'?.35:.51)*(typeof gameSettings==='undefined'?1:gameSettings.music);
+ if(musicCurrent?.media&&musicCurrent.media.volume!==value)musicCurrent.media.volume=value;
  if(value===musicVolume)return;
  musicVolume=value;
  try{const gain=musicMaster.gain,now=audio.currentTime;gain.cancelScheduledValues(now);gain.setTargetAtTime(value,now,.06)}catch{}
@@ -134,7 +134,7 @@ async function gameMusicRequest(key){
  }finally{if(token===musicToken)musicPending=false}
 }
 function gameMusicSync(){
- if(!musicAuthorized||!audio||typeof audio.createGain!=='function')return;
+ if(window.gameAppPaused||!musicAuthorized||!audio||typeof audio.createGain!=='function')return;
  if(!musicMaster){
   try{musicMaster=audio.createGain();musicMaster.gain.value=0;musicMaster.connect(audio.destination)}catch{return}
  }

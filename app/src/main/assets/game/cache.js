@@ -147,7 +147,7 @@ function startCache(){
 }
 function cacheTimeString(seconds){const n=Math.floor(seconds);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function cacheHud(){
- const v=Math.round(Math.abs(p.vx));$('cacheSpeed').textContent=v;$('cacheTime').textContent=cacheTimeString(cache.elapsed+cache.penalty);$('velocityFill').style.width=clamp(v/1050,0,1)*100+'%';$('progress').style.width=clamp(best/cache.end*100,0,100)+'%';energyHud();specialHud();
+ const v=Math.round(Math.abs(p.vx)),speed=String(v),clock=cacheTimeString(cache.elapsed+cache.penalty),fill=Math.round(clamp(v/1050,0,1)*100)+'%';if($('cacheSpeed').textContent!==speed)$('cacheSpeed').textContent=speed;if($('cacheTime').textContent!==clock)$('cacheTime').textContent=clock;if($('velocityFill').style.width!==fill)$('velocityFill').style.width=fill;progressHud(best/cache.end*100);energyHud();specialHud();
 }
 function cacheDamageEffect(){
  shake=7;flash=.15;p.inv=1.1;p.hurtBlink=.52;particle(p.x+p.w/2,p.y+38,'#ff6e82',14,210);damageSound();hud();
@@ -630,7 +630,7 @@ function cacheUpdate(dt){
  else if(p.x<CACHE_BOSS&&foes.some(f=>!f.dead&&f.kind==='packet'&&f.x>p.x&&f.x-p.x<290))hint='BREAK THE DATA PACKET • ATTACK';
  else if(!boss.active&&purgeWarning())hint='PURGE INCOMING • KEEP MOVING';
  else if(boss.dead&&p.x>=CACHE_BOSS)hint='RACE TO THE CACHE EXIT';
- $('hint').hidden=!hint;$('hint').textContent=hint;
+ showHint(hint);
  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=240*dt;b.life-=dt}bits=bits.filter(b=>b.life>0);
  for(const burst of cache.bursts)burst.age+=dt;cache.bursts=cache.bursts.filter(b=>b.age<b.duration);
  cacheHud();cacheCamera(dt,axis);shake=Math.max(0,shake-dt*45);flash=Math.max(0,flash-dt);
@@ -781,22 +781,22 @@ function cachePurgeArt(){
 }
 function cacheDraw(){
  if(!p||!cache)return;
- g.clearRect(0,0,W,H);cacheBackdrop();
+ cacheBackdrop();
  g.save();g.translate(-camera*zoom+(shake?rnd(-shake,shake):0),cameraY);g.scale(zoom,zoom);
  for(const s of cache.terrain.lines)cacheRoad(s);
  for(const pad of cache.terrain.pads)cachePad(pad);
  cacheMarkers();cachePurgeArt();for(const q of cache.groundHazards)cacheGroundArt(q);
  for(const f of foes)cacheEnemyArt(f);
  cacheBossArt();
- for(const s of shots)if(s.reflected)enemyBolt(s,true);else attackBolt(s);
- for(const s of enemyShots)enemyBolt(s);
+ for(const s of shots)if(worldVisible(s.x,s.y)){if(s.reflected)enemyBolt(s,true);else attackBolt(s);}
+ for(const s of enemyShots)if(worldVisible(s.x,s.y))enemyBolt(s);
  if(Math.abs(p.vx)>720||p.dash>0){
   const face=Math.sign(p.vx)||p.facing,spriteCol=p.ground?1:2;
   for(let i=3;i>0;i--)sprite(p.char,spriteCol,p.x+p.w/2-face*i*18,p.y+p.h,96,p.facing,.09*(4-i));
  }
  drawPlayer();switchIdentity();
  for(const burst of cache.bursts)if(cacheVisible(burst.x-220,440))cacheBurstArt(burst);
- for(const b of bits){g.globalAlpha=clamp(b.life/b.max,0,1);rect(b.x,b.y,b.s,b.s,b.col)}g.globalAlpha=1;g.restore();
+ for(const b of bits){if(!worldVisible(b.x,b.y,20))continue;g.globalAlpha=clamp(b.life/b.max,0,1);rect(b.x,b.y,b.s,b.s,b.col)}g.globalAlpha=1;g.restore();
  if(flash>0)rect(0,0,W,H,'rgba(255,30,70,'+flash*.5+')');
  if(cache.sectionFlash>0&&cache.section!==0){g.save();g.globalAlpha=Math.min(1,cache.sectionFlash);const title=cacheSections[cache.section][1];rect(W*.34,H*.27,W*.32,29,'#1b122bd4');label(title,W/2,H*.27+19,15,'#fff0bd','center');g.restore()}
 }

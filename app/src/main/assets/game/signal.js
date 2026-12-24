@@ -227,6 +227,7 @@ function loadSignalAssets(){return signalAssetPromise??=(Promise.all([signalBg,s
  signalEnemyAtlas=signalAtlas(signalEnemies,SIGNAL_ENEMY_BOUNDS.flat(),4,3);signalBossTexture=signalCleanTexture(signalLeviathan);
  signalRamAtlas=signalAtlas(signalRam,[[43,108,454,448],[587,270,440,289],[1114,173,477,382],[1654,254,462,246]],4,1);
  signalBoltFrames=signalBuildBoltFrames();signalBakeArt();signalVisuals=signalBuildVisuals();signalBeamStrip();
+ [signalBg,signalAllie,signalBetany,signalEnemies,signalRam,signalLeviathan].forEach(releaseImage);
  signalReady=true;signalAssetButton();return true;
 }).catch(e=>{console.error('Signal assets did not load',e);signalLoadFailed=true;signalAssetButton();return false}));}
 function releaseSignalAssets(){if(!signalReady)return;signalReady=false;signalAssetPromise=null;signal=null;signalRiders=[];signalEnemyAtlas=signalRamAtlas=signalBossTexture=signalBoltFrames=signalVisuals=null;[signalBg,signalAllie,signalBetany,signalEnemies,signalRam,signalLeviathan,interlude4Art].forEach(releaseImage);signalAssetButton()}

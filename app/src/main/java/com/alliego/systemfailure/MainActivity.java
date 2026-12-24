@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.Display;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -32,11 +33,28 @@ public final class MainActivity extends Activity {
     private static final String START = "https://" + HOST + "/game/index.html";
     private FrameLayout root;
     private WebView web;
+    private boolean foreground;
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        // Avoid forcing a 90/120 Hz display to keep a 60 fps canvas active.
+        // Only request a mode at the identical physical resolution.
+        Display display = getWindowManager().getDefaultDisplay();
+        Display.Mode current = display.getMode();
+        if (current.getRefreshRate() > 61f) {
+            for (Display.Mode option : display.getSupportedModes()) {
+                if (option.getPhysicalWidth() == current.getPhysicalWidth()
+                        && option.getPhysicalHeight() == current.getPhysicalHeight()
+                        && Math.abs(option.getRefreshRate() - 60f) < 1f) {
+                    WindowManager.LayoutParams attrs = getWindow().getAttributes();
+                    attrs.preferredDisplayModeId = option.getModeId();
+                    getWindow().setAttributes(attrs);
+                    break;
+                }
+            }
+        }
         if (Build.VERSION.SDK_INT >= 28) {
             WindowManager.LayoutParams attrs = getWindow().getAttributes();
             attrs.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -82,9 +100,12 @@ public final class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(false);
         settings.setTextZoom(100);
-        settings.setUserAgentString(settings.getUserAgentString() + " SystemFailureAndroid/1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " SystemFailureAndroid/1.0.2");
 
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                if (START.equals(url) && foreground) resumeGameAudio();
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return !local(req.getUrl());
             }
@@ -232,18 +253,23 @@ public final class MainActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);if(focus)immersive();
     }
+    private void resumeGameAudio() {
+        if(web!=null)web.evaluateJavascript("window.gameAppPaused=false;try{if(typeof gameMusicUnlock==='function')gameMusicUnlock()}catch(e){}",null);
+    }
     @Override protected void onPause() {
+        foreground=false;
         if(web!=null) {
-            web.evaluateJavascript("try{if(state==='play')pause();if(musicCurrent?.media)musicCurrent.media.pause();if(audio?.state==='running')audio.suspend()}catch(e){}",null);
+            web.evaluateJavascript("window.gameAppPaused=true;try{if(state==='play')pause();if(musicCurrent?.media)musicCurrent.media.pause();if(audio?.state==='running')audio.suspend()}catch(e){}",null);
             web.onPause();
         }
         super.onPause();
     }
     @Override protected void onResume() {
         super.onResume();
+        foreground=true;
         if(web!=null) {
             web.onResume();
-            web.evaluateJavascript("try{if(typeof gameMusicUnlock==='function')gameMusicUnlock()}catch(e){}",null);
+            resumeGameAudio();
         }
         immersive();
     }
